@@ -14,6 +14,7 @@ final class StatusService: ObservableObject {
     @Published var overallDescription: String = "Loading..."
     @Published var components: [Component] = []
     @Published var lastChecked: Date? = nil
+    @Published var isRefreshing = false
 
     private var timer: Timer?
     private let statusURL = URL(string: "https://status.claude.com/api/v2/status.json")!
@@ -35,6 +36,9 @@ final class StatusService: ObservableObject {
     }
 
     func refresh() async {
+        guard !isRefreshing else { return }
+        isRefreshing = true
+        defer { isRefreshing = false }
         do {
             async let statusData = URLSession.shared.data(from: statusURL)
             async let componentsData = URLSession.shared.data(from: componentsURL)

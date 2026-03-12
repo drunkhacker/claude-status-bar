@@ -2,18 +2,18 @@
 
 macOS 메뉴바에서 [Claude 서비스 상태](https://status.claude.com)를 실시간으로 확인하는 앱.
 
-![ClaudeStatusBar Screenshot](https://github.com/drunkhacker/claude-status-bar/assets/screenshot.png)
+![ClaudeStatusBar Screenshot](docs/screenshot.png)
 
 ## 기능
 
 - 메뉴바에 Claude 로고 아이콘으로 상태 표시
-  - 🟠 **주황색** — 모든 시스템 정상
-  - 🔴 **빨간색** — 장애 또는 성능 저하 발생
-  - ⚫ **회색** — 상태 확인 불가 (네트워크 오류 등)
-- 60초마다 자동 갱신
+  - <img src="docs/icon-operational.svg" width="16" height="16" valign="middle"> **주황색** — 모든 시스템 정상
+  - <img src="docs/icon-degraded.svg" width="16" height="16" valign="middle"> **빨간색** — 장애 또는 성능 저하 발생
+  - <img src="docs/icon-error.svg" width="16" height="16" valign="middle"> **회색** — 상태 확인 불가 (네트워크 오류 등)
+- 60초마다 자동 갱신, Last checked 실시간 카운트
 - 클릭 시 드롭다운에서 서비스별 상태 확인
   - claude.ai, Claude API, Claude Code, Console, Gov
-- "Refresh Now"로 즉시 갱신
+- "Refresh Now"로 즉시 갱신 (스피너 표시)
 - "Open Status Page"로 브라우저에서 상세 확인
 
 ## 설치 방법
@@ -40,7 +40,7 @@ macOS 메뉴바에서 [Claude 서비스 상태](https://status.claude.com)를 �
 
 ### 로그인 시 자동 실행 설정
 
-시스템 환경설정 → 일반 → 로그인 항목 → `+` 버튼으로 `ClaudeStatusBar.app` 추가.
+앱 메뉴 → **Launch at Login** 토글로 설정 가능합니다.
 
 ## 직접 빌드
 

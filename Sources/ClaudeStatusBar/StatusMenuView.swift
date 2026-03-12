@@ -38,9 +38,11 @@ struct StatusMenuView: View {
             // Footer
             VStack(alignment: .leading, spacing: 2) {
                 if let lastChecked = service.lastChecked {
-                    Text("Last checked: \(relativeTime(lastChecked))")
-                        .font(.system(size: 11))
-                        .foregroundColor(.secondary)
+                    TimelineView(.periodic(from: .now, by: 1)) { _ in
+                        Text("Last checked: \(relativeTime(lastChecked))")
+                            .font(.system(size: 11))
+                            .foregroundColor(.secondary)
+                    }
                 }
             }
             .padding(.horizontal, 12)
@@ -51,14 +53,24 @@ struct StatusMenuView: View {
             // Actions
             Group {
                 Button("Open Status Page") {
+                    dismissMenu()
                     NSWorkspace.shared.open(URL(string: "https://status.claude.com")!)
                 }
                 .buttonStyle(MenuButtonStyle())
 
-                Button("Refresh Now") {
+                Button {
                     Task { await service.refresh() }
+                } label: {
+                    HStack {
+                        Text("Refresh Now")
+                        Spacer()
+                        if service.isRefreshing {
+                            ProgressView().controlSize(.small)
+                        }
+                    }
                 }
                 .buttonStyle(MenuButtonStyle())
+                .disabled(service.isRefreshing)
 
                 Toggle("Launch at Login", isOn: $launchAtLogin)
                     .toggleStyle(MenuToggleStyle())
@@ -82,6 +94,10 @@ struct StatusMenuView: View {
             .padding(.bottom, 4)
         }
         .frame(width: 260)
+    }
+
+    private func dismissMenu() {
+        NSApp.keyWindow?.close()
     }
 
     private var headerColor: Color {
