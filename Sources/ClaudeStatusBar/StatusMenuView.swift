@@ -1,7 +1,9 @@
 import SwiftUI
+import ServiceManagement
 
 struct StatusMenuView: View {
     @ObservedObject var service: StatusService
+    @State private var launchAtLogin = (SMAppService.mainApp.status == .enabled)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -57,6 +59,20 @@ struct StatusMenuView: View {
                     Task { await service.refresh() }
                 }
                 .buttonStyle(MenuButtonStyle())
+
+                Toggle("Launch at Login", isOn: $launchAtLogin)
+                    .toggleStyle(MenuToggleStyle())
+                    .onChange(of: launchAtLogin) { _, enabled in
+                        do {
+                            if enabled {
+                                try SMAppService.mainApp.register()
+                            } else {
+                                try SMAppService.mainApp.unregister()
+                            }
+                        } catch {
+                            launchAtLogin = !enabled
+                        }
+                    }
 
                 Button("Quit") {
                     NSApplication.shared.terminate(nil)
@@ -124,6 +140,27 @@ struct ComponentRow: View {
         case "under_maintenance": return "Maintenance"
         default: return component.status.capitalized
         }
+    }
+}
+
+struct MenuToggleStyle: ToggleStyle {
+    @State private var isHovered = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        HStack {
+            configuration.label
+                .font(.system(size: 13))
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if configuration.isOn {
+                Image(systemName: "checkmark")
+                    .font(.system(size: 11, weight: .semibold))
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 5)
+        .background(isHovered ? Color.accentColor.opacity(0.15) : Color.clear)
+        .onHover { isHovered = $0 }
+        .onTapGesture { configuration.isOn.toggle() }
     }
 }
 
